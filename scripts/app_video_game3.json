@@ -1,0 +1,220 @@
+{
+  "width": 1764,
+  "height": 1016,
+  "scan_until": 41.1,
+  "threshold": 0.075,
+  "margin": 0.025,
+  "templates": [
+    {
+      "seat": 0,
+      "card": "GRAS:SEVEN",
+      "time": 14.8,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "GRAS:ACE",
+      "time": 16.1,
+      "box": [863, 428, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "GRAS:KING",
+      "time": 16.94,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "GRAS:EIGHT",
+      "time": 17.34,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 1,
+      "card": "HERZ:SEVEN",
+      "time": 19.62,
+      "normalized_time": 19.75,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "EICHEL:OBER",
+      "time": 20.16,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "HERZ:EIGHT",
+      "time": 20.57,
+      "normalized_time": 20.40,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "HERZ:KING",
+      "time": 20.88,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 2,
+      "card": "EICHEL:UNTER",
+      "time": 22.04,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "HERZ:ACE",
+      "time": 22.39,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "SCHELLEN:OBER",
+      "time": 23,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "SCHELLEN:UNTER",
+      "time": 24.42,
+      "normalized_time": 24.57,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 0,
+      "card": "EICHEL:NINE",
+      "time": 25.85,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "EICHEL:ACE",
+      "time": 27.12,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "EICHEL:TEN",
+      "time": 27.56,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "GRAS:UNTER",
+      "time": 28.18,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 3,
+      "card": "GRAS:OBER",
+      "time": 29.27,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "GRAS:TEN",
+      "time": 29.91,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "HERZ:TEN",
+      "time": 30.51,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "HERZ:NINE",
+      "time": 30.95,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "SCHELLEN:ACE",
+      "time": 32.35,
+      "normalized_time": 32.19,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "SCHELLEN:EIGHT",
+      "time": 32.85,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "SCHELLEN:SEVEN",
+      "time": 33.39,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "SCHELLEN:NINE",
+      "time": 33.94,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "GRAS:NINE",
+      "time": 35.04,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "EICHEL:KING",
+      "time": 35.55,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "EICHEL:EIGHT",
+      "time": 36.99,
+      "box": [867, 437, 140, 145]
+    },
+    {
+      "seat": 2,
+      "card": "HERZ:UNTER",
+      "time": 37.42,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 2,
+      "card": "HERZ:OBER",
+      "time": 38.58,
+      "box": [687, 468, 133, 130]
+    },
+    {
+      "seat": 3,
+      "card": "SCHELLEN:KING",
+      "time": 38.99,
+      "box": [819, 361, 143, 148]
+    },
+    {
+      "seat": 0,
+      "card": "SCHELLEN:TEN",
+      "time": 39.57,
+      "box": [992, 480, 140, 130]
+    },
+    {
+      "seat": 1,
+      "card": "EICHEL:SEVEN",
+      "time": 40.11,
+      "box": [867, 437, 140, 145]
+    }
+  ],
+  "leads": [
+    0,
+    1,
+    2,
+    0,
+    3,
+    3,
+    3,
+    2
+  ],
+  "clear": {
+    "time": 18.7,
+    "box": [745, 414, 420, 255],
+    "threshold": 0.1
+  }
+}
