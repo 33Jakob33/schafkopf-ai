@@ -1,4 +1,5 @@
 """Smoke tests for the optional web adapter (run with FastAPI + httpx)."""
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -32,8 +33,20 @@ def test_catalog_reports_missing_checkpoints_without_offering_them() -> None:
     payload = client.get("/api/engine").json()
     catalog = payload["agent_catalog"]
     ids = {entry["id"] for entry in catalog}
-    assert {"heuristic", "random", "rollout", "bc", "dagger", "ppo",
-            "q", "multihead", "specialist", "strategic"}.issubset(ids)
-    assert all(entry["available"] == (entry["id"] in payload["available_agents"])
-               for entry in catalog)
+    assert {
+        "heuristic",
+        "random",
+        "rollout",
+        "bc",
+        "dagger",
+        "ppo",
+        "q",
+        "multihead",
+        "specialist",
+        "strategic",
+    }.issubset(ids)
+    assert all(
+        entry["available"] == (entry["id"] in payload["available_agents"])
+        for entry in catalog
+    )
     assert all(entry["reason"] for entry in catalog if not entry["available"])

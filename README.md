@@ -201,11 +201,11 @@ GitHub Actions runs the project checks. The suite covers core card/game invarian
 - This is an evolving hobby project, not a production-ready or verified optimal Schafkopf AI.
 
 
-## Experimental web frontend (feature/web-frontend)
+## Web frontend
 
-A React + TypeScript + Vite interface and optional FastAPI adapter are being
-built on `feature/web-frontend`. The first milestone displays API health and
-real engine metadata; interactive rounds are not implemented yet.
+The React and TypeScript interface uses the FastAPI adapter to play complete
+rounds against three configurable opponents. Analysis mode supports stepping
+through decisions and viewing all hands.
 
 See [web development setup](docs/web_frontend.md) for installation, local
 servers and verification commands.

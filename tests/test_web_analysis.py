@@ -1,4 +1,5 @@
 """Analysis mode shows all cards only on explicit request and steps exactly once."""
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -12,10 +13,14 @@ client = TestClient(app)
 
 
 def test_analysis_preview_is_stable_and_each_click_advances_one_decision() -> None:
-    created = client.post("/api/games", json={
-        "opponents": ["random", "heuristic", "random"],
-        "seed": 123, "analysis": True,
-    })
+    created = client.post(
+        "/api/games",
+        json={
+            "opponents": ["random", "heuristic", "random"],
+            "seed": 123,
+            "analysis": True,
+        },
+    )
     assert created.status_code == 200, created.text
     game = created.json()
     assert game["analysis"]
@@ -39,14 +44,18 @@ def test_analysis_preview_is_stable_and_each_click_advances_one_decision() -> No
 
 
 def exactly_one_selected(options: list[dict]) -> bool:
-    return sum(option["selected"] for option in options) == 1
+    return sum(option["selected"] is True for option in options) == 1
 
 
 def test_analysis_does_not_leak_cards_after_switching_to_normal() -> None:
-    response = client.post("/api/games", json={
-        "opponents": ["heuristic", "random", "heuristic"],
-        "analysis": True, "seed": 884,
-    })
+    response = client.post(
+        "/api/games",
+        json={
+            "opponents": ["heuristic", "random", "heuristic"],
+            "analysis": True,
+            "seed": 884,
+        },
+    )
     game = response.json()
     assert game["all_hands"] is not None
 
@@ -62,10 +71,13 @@ def test_analysis_does_not_leak_cards_after_switching_to_normal() -> None:
 
 
 def test_analysis_rejects_direct_human_actions() -> None:
-    game = client.post("/api/games", json={
-        "opponents": ["random", "random", "random"],
-        "analysis": True, "seed": 993,
-    }).json()
-    response = client.post(f"/api/games/{game['id']}/actions",
-                           json={"action_id": "0"})
+    game = client.post(
+        "/api/games",
+        json={
+            "opponents": ["random", "random", "random"],
+            "analysis": True,
+            "seed": 993,
+        },
+    ).json()
+    response = client.post(f"/api/games/{game['id']}/actions", json={"action_id": "0"})
     assert response.status_code == 422

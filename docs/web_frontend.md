@@ -1,6 +1,6 @@
 # Schafkopf AI web table
 
-Playable local prototype on `feature/web-frontend`. Three independently
+The local web table supports three independently
 configurable opponents and one human player. The actual Python Schafkopf
 bidding, legal moves and settlement drive the interface; it does not simulate
 the rules in React.
@@ -10,7 +10,7 @@ the rules in React.
 Terminal 1, repository root:
 
 ```powershell
-uv run --with fastapi --with uvicorn uvicorn schafkopf_ai.web.api:app --reload
+uv run --with uvicorn uvicorn schafkopf_ai.web.api:app --reload
 ```
 
 Terminal 2:
@@ -52,7 +52,7 @@ the server validates legal actions. The UI never receives opponent hands.
 ## Testing
 
 ```powershell
-uv run --with fastapi --with httpx pytest tests/test_web_api.py tests/test_web_game.py
+uv run pytest tests/test_web_api.py tests/test_web_game.py
 cd frontend
 npm.cmd run typecheck
 npm.cmd run build
@@ -139,7 +139,7 @@ Runde bleibt der ausgewählte Modus erhalten.
 Für einen lokalen Funktionstest:
 
 ```powershell
-uv run --with fastapi --with httpx pytest tests/test_web_analysis.py tests/test_web_game.py
+uv run pytest tests/test_web_analysis.py tests/test_web_game.py
 cd frontend
 npm.cmd run typecheck
 npm.cmd run build

@@ -2,6 +2,7 @@
 
 Truth is used only in score_distribution(), never in sampling or weighting.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,12 +29,15 @@ def snapshots(*, games: int, seed: int, opponents: str, turns: tuple[int, ...]):
     """Reconstruct observable positions from completed legal simulation games."""
     for game_index in range(games):
         finished = run_paired_variant(
-            focal_agent=HeuristicAgent(), game_index=game_index,
-            master_seed=seed, opponent_mode=opponents,
+            focal_agent=HeuristicAgent(),
+            game_index=game_index,
+            master_seed=seed,
+            opponent_mode=opponents,
         )
         completed = finished.game_state
         state = GameState.from_hands(
-            hands=completed.initial_hands, contract=completed.contract,
+            hands=completed.initial_hands,
+            contract=completed.contract,
             starting_player=(game_index // 4) % 4,
         )
         plays = [play for trick in completed.completed_tricks for play in trick.plays]
@@ -42,8 +46,11 @@ def snapshots(*, games: int, seed: int, opponents: str, turns: tuple[int, ...]):
                 player = state.current_player
                 assert player is not None
                 # Export only the observation to the sampler; truth remains in scorer.
-                yield game_index, turn, state.observation_for(player), tuple(
-                    frozenset(p.cards) for p in state.players
+                yield (
+                    game_index,
+                    turn,
+                    state.observation_for(player),
+                    tuple(frozenset(p.cards) for p in state.players),
                 )
             state.play_card(play.player, play.card)
 
@@ -82,8 +89,9 @@ def score_distribution(observation, truth, deals):
     }
 
 
-
-def budget_matched_deals(observation, *, samples, candidates, agreement, seed, max_attempts):
+def budget_matched_deals(
+    observation, *, samples, candidates, agreement, seed, max_attempts
+):
     """Draw one common proposal pool to isolate action evidence from RNG luck.
 
     Unweighted and weighted methods each retain one deal per block of
@@ -91,20 +99,24 @@ def budget_matched_deals(observation, *, samples, candidates, agreement, seed, m
     the weighted method's proposal-generation budget (but not scoring cost).
     """
     evaluator = MonteCarloActionEvaluator(
-        samples_per_action=samples, seed=seed,
-        evidence_candidates=1, max_sampling_attempts=max_attempts,
+        samples_per_action=samples,
+        seed=seed,
+        evidence_candidates=1,
+        max_sampling_attempts=max_attempts,
     )
     t0 = time.perf_counter()
     pool = evaluator.sampler.sample_many(observation, samples * candidates)
     proposal_time = time.perf_counter() - t0
-    blocks = [pool[i:i + candidates] for i in range(0, len(pool), candidates)]
+    blocks = [pool[i : i + candidates] for i in range(0, len(pool), candidates)]
     control = tuple(block[0] for block in blocks)
     t1 = time.perf_counter()
     weighted = []
     for block in blocks:
         scores = [
             observed_action_log_likelihood(
-                observation, deal, agreement_probability=agreement,
+                observation,
+                deal,
+                agreement_probability=agreement,
             )
             for deal in block
         ]
@@ -125,19 +137,34 @@ def evaluate_budget_matched(args):
     if args.output.exists():
         raise FileExistsError(f"Refusing to overwrite {args.output}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    fields = ("game", "turn", "contract", "opponents", "method", "samples",
-              "proposals", "hidden_cards", "brier", "logloss",
-              "true_holder_probability", "seconds")
+    fields = (
+        "game",
+        "turn",
+        "contract",
+        "opponents",
+        "method",
+        "samples",
+        "proposals",
+        "hidden_cards",
+        "brier",
+        "logloss",
+        "true_holder_probability",
+        "seconds",
+    )
     rows = []
     with args.output.open("w", newline="", encoding="utf-8") as output:
         writer = csv.DictWriter(output, fieldnames=fields)
         writer.writeheader()
         for game_index, turn, observation, truth in snapshots(
-            games=args.games, seed=args.seed, opponents=args.opponents,
+            games=args.games,
+            seed=args.seed,
+            opponents=args.opponents,
             turns=tuple(args.turns),
         ):
             pools = budget_matched_deals(
-                observation, samples=args.samples, candidates=args.candidates,
+                observation,
+                samples=args.samples,
+                candidates=args.candidates,
                 agreement=args.agreement,
                 seed=args.seed + 1_000_003 * game_index + 1_009 * turn,
                 max_attempts=args.max_attempts,
@@ -145,9 +172,11 @@ def evaluate_budget_matched(args):
             for method, (deals, elapsed) in pools.items():
                 measures = score_distribution(observation, truth, deals)
                 row = {
-                    "game": game_index, "turn": turn,
+                    "game": game_index,
+                    "turn": turn,
                     "contract": observation.contract.game_type.value,
-                    "opponents": args.opponents, "method": method,
+                    "opponents": args.opponents,
+                    "method": method,
                     "samples": len(deals),
                     "proposals": args.samples * args.candidates,
                     "hidden_cards": measures["cards"],
@@ -160,16 +189,20 @@ def evaluate_budget_matched(args):
                 writer.writerow(row)
                 output.flush()
             if turn == args.turns[-1] and (game_index + 1) % args.progress_every == 0:
-                print(f"{game_index+1}/{args.games} games", flush=True)
+                print(f"{game_index + 1}/{args.games} games", flush=True)
 
     by_key = defaultdict(dict)
     for row in rows:
         by_key[(row["game"], row["turn"])][row["method"]] = row
     report = {
-        "protocol": "common_pool_v1", "seed": args.seed,
-        "games": args.games, "samples": args.samples,
-        "candidates": args.candidates, "agreement": args.agreement,
-        "opponents": args.opponents, "turns": args.turns,
+        "protocol": "common_pool_v1",
+        "seed": args.seed,
+        "games": args.games,
+        "samples": args.samples,
+        "candidates": args.candidates,
+        "agreement": args.agreement,
+        "opponents": args.opponents,
+        "turns": args.turns,
         "results": {},
         "paired_brier_improvement": {},
     }
@@ -190,10 +223,13 @@ def evaluate_budget_matched(args):
     )
     print(json.dumps(report, indent=2))
 
+
 def evaluate(args):
     if args.games < 1 or args.samples < 1 or args.candidates < 2:
         raise ValueError("Require games >=1, samples >=1, candidates >=2")
-    if len(set(args.turns)) != len(args.turns) or any(t < 0 or t >= 32 for t in args.turns):
+    if len(set(args.turns)) != len(args.turns) or any(
+        t < 0 or t >= 32 for t in args.turns
+    ):
         raise ValueError("turns must be unique integers from 0 to 31")
     if args.output.exists():
         raise FileExistsError(f"Refusing to overwrite {args.output}")
@@ -202,14 +238,25 @@ def evaluate(args):
     start = time.perf_counter()
     with args.output.open("w", newline="", encoding="utf-8") as out:
         columns = [
-            "game", "turn", "contract", "opponents", "method", "samples",
-            "candidates", "hidden_cards", "brier", "logloss",
-            "true_holder_probability", "seconds",
+            "game",
+            "turn",
+            "contract",
+            "opponents",
+            "method",
+            "samples",
+            "candidates",
+            "hidden_cards",
+            "brier",
+            "logloss",
+            "true_holder_probability",
+            "seconds",
         ]
         writer = csv.DictWriter(out, fieldnames=columns)
         writer.writeheader()
         for game_index, turn, observation, truth in snapshots(
-            games=args.games, seed=args.seed, opponents=args.opponents,
+            games=args.games,
+            seed=args.seed,
+            opponents=args.opponents,
             turns=tuple(args.turns),
         ):
             for method in METHODS:
@@ -228,13 +275,16 @@ def evaluate(args):
                 elapsed = time.perf_counter() - tic
                 metrics = score_distribution(observation, truth, deals)
                 row = {
-                    "game": game_index, "turn": turn,
+                    "game": game_index,
+                    "turn": turn,
                     "contract": observation.contract.game_type.value,
-                    "opponents": args.opponents, "method": method,
+                    "opponents": args.opponents,
+                    "method": method,
                     "samples": args.samples,
                     "candidates": args.candidates if method == "weighted" else 1,
                     "hidden_cards": metrics["cards"],
-                    "brier": metrics["brier"], "logloss": metrics["logloss"],
+                    "brier": metrics["brier"],
+                    "logloss": metrics["logloss"],
                     "true_holder_probability": metrics["true_holder_probability"],
                     "seconds": elapsed,
                 }
@@ -242,10 +292,20 @@ def evaluate(args):
                 writer.writerow(row)
                 out.flush()
             if (game_index + 1) % args.progress_every == 0 and turn == args.turns[-1]:
-                print(f"{game_index+1}/{args.games} games ({time.perf_counter()-start:.1f}s)", flush=True)
-    report = {"seed": args.seed, "games": args.games, "samples": args.samples,
-              "candidates": args.candidates, "agreement": args.agreement,
-              "opponents": args.opponents, "turns": args.turns, "results": {}}
+                print(
+                    f"{game_index + 1}/{args.games} games ({time.perf_counter() - start:.1f}s)",
+                    flush=True,
+                )
+    report = {
+        "seed": args.seed,
+        "games": args.games,
+        "samples": args.samples,
+        "candidates": args.candidates,
+        "agreement": args.agreement,
+        "opponents": args.opponents,
+        "turns": args.turns,
+        "results": {},
+    }
     for method in METHODS:
         selected = [r for r in rows if r["method"] == method]
         report["results"][method] = {
@@ -259,11 +319,12 @@ def evaluate(args):
         key: statistics.fmean(
             float(item["unweighted"][key]) - float(item["weighted"][key])
             for item in paired.values()
-        ) for key in ("brier", "logloss")
+        )
+        for key in ("brier", "logloss")
     }
     report["paired_improvement"]["true_holder_probability"] = statistics.fmean(
-        float(item["weighted"]["true_holder_probability"]) -
-        float(item["unweighted"]["true_holder_probability"])
+        float(item["weighted"]["true_holder_probability"])
+        - float(item["unweighted"]["true_holder_probability"])
         for item in paired.values()
     )
     path = args.output.with_suffix(".summary.json")
@@ -279,12 +340,21 @@ def main():
     parser.add_argument("--candidates", type=int, default=4)
     parser.add_argument("--agreement", type=float, default=0.7)
     parser.add_argument("--turns", type=int, nargs="+", default=[4, 12, 20, 28])
-    parser.add_argument("--opponents", choices=["heuristic", "random", "heuristic-bid-random-card"], default="heuristic")
+    parser.add_argument(
+        "--opponents",
+        choices=["heuristic", "random", "heuristic-bid-random-card"],
+        default="heuristic",
+    )
     parser.add_argument("--max-attempts", type=int, default=5000)
     parser.add_argument("--progress-every", type=int, default=10)
-    parser.add_argument("--output", type=Path, default=Path("results/sampler_quality.csv"))
-    parser.add_argument("--budget-matched", action="store_true",
-                        help="Compare methods using one shared proposal pool")
+    parser.add_argument(
+        "--output", type=Path, default=Path("results/sampler_quality.csv")
+    )
+    parser.add_argument(
+        "--budget-matched",
+        action="store_true",
+        help="Compare methods using one shared proposal pool",
+    )
     args = parser.parse_args()
     if args.progress_every < 1:
         parser.error("--progress-every must be >= 1")

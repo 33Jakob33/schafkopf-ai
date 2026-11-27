@@ -1,4 +1,5 @@
 """Minimal FastAPI adapter: engine metadata without leaking hidden hands."""
+
 from __future__ import annotations
 
 import os
@@ -21,7 +22,9 @@ from schafkopf_ai.web.sessions import (
 app = FastAPI(title="Schafkopf AI API", version="0.1.0")
 
 # Local development: Vite serves on 5173 while the API serves on 8000.
-origins = os.environ.get("SCHAFKOPF_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+origins = os.environ.get(
+    "SCHAFKOPF_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
@@ -60,7 +63,9 @@ def engine_info() -> EngineInfoResponse:
         cards_per_player=8,
         deck_size=len(Deck().cards),
         game_types=[game_type.value for game_type in GameType],
-        available_agents=[str(item["id"]) for item in model_catalog() if item["available"]],
+        available_agents=[
+            str(item["id"]) for item in model_catalog() if item["available"]
+        ],
         agent_catalog=model_catalog(),
     )
 
